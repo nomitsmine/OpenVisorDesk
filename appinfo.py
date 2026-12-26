@@ -1,6 +1,6 @@
 """Name, version and links, kept in one place."""
 NAME = "OpenVisorDesk"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 TAGLINE = "Virtual monitors that stay put when you turn your head"
 
 # Fill these in before publishing. While a link is empty its button is hidden.

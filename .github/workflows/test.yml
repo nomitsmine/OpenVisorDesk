@@ -15,3 +15,5 @@ jobs:
           python-version: "3.12"
       - run: python test_openvisordesk.py
       - run: python build.py
+      - run: ./check_exe.ps1
+        shell: pwsh

@@ -5,7 +5,7 @@
 You need:
 
 - Windows 11 or 10 (64-bit). Only Windows 11 has been tested.
-- An original XREAL Air (sold earlier as Nreal Air). Other models are not supported yet.
+- An original XREAL Air (sold earlier as Nreal Air). The Air 2 and Air 2 Pro are recognized but untested. Other models are not supported yet.
 - A USB-C port that can output video.
 - The free [Parsec Virtual Display Driver](https://github.com/nomi-san/parsec-vdd/releases), version 0.45. The app's **Get the display driver** button opens the same page.
 
@@ -13,10 +13,10 @@ Close Nebula or any other program that talks to the glasses.
 
 ## Install
 
-1. Download the zip and extract the whole folder, for example to `Documents`. Do not run it from inside the zip.
-2. Open the folder and double-click **OpenVisorDesk.exe**.
+Choose one download from [Releases](https://github.com/nomitsmine/OpenVisorDesk/releases):
 
-There is no installer. To remove the app, delete the folder.
+- **The .exe:** open it. The first time, it unpacks the app to `%LOCALAPPDATA%\OpenVisorDesk`, and then it starts. To update, open a newer .exe; your settings are kept. To remove the app, delete that folder and the .exe.
+- **The .zip:** extract the whole folder, for example to `Documents`, then open **OpenVisorDesk.exe** inside it. Do not run it from inside the zip. To remove the app, delete the folder.
 
 ### If Windows blocks it
 

@@ -20,8 +20,14 @@ jobs:
           test "v$(python -c 'import appinfo; print(appinfo.VERSION)')" = "$GITHUB_REF_NAME"
       - run: python test_openvisordesk.py
       - run: python build.py
+      - run: ./check_exe.ps1
+        shell: pwsh
       - name: Make a draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --draft --generate-notes
+          NOTES: |
+            **Which file?** Most people want the `.exe`: download it and open it. The `.zip` holds the same app as a folder. The `.sha256` files are for checking a download.
+
+            You also need the [Parsec Virtual Display Driver](https://github.com/nomi-san/parsec-vdd/releases) 0.45. The app is not code-signed, so Windows may warn you; see the [guide](https://github.com/nomitsmine/OpenVisorDesk/blob/main/docs/GUIDE.md#if-windows-blocks-it).
+        run: gh release create "$GITHUB_REF_NAME" dist/*.exe dist/*.zip dist/*.sha256 --draft --generate-notes --notes "$NOTES"

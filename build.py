@@ -1,4 +1,4 @@
-"""Builds the Windows app and its zip in dist/:  python build.py
+"""Builds the app folder, its zip and a single .exe in dist/:  python build.py
 
 Needs only Python 3.10+ with tkinter, and the C# compiler that is part of Windows.
 Nothing is downloaded. The Python running this script is what gets bundled.
@@ -43,10 +43,16 @@ def copy_runtime(target):
                     ignore=lambda folder, names: [n for n in names if n in SKIP_TCL or n.endswith((".lib", ".sh"))])
 
 
-def build_launcher(target):
+def build_launcher(target, archive=None):
+    """The small .exe. With an archive inside, it unpacks that first and needs no other files."""
     compiler = os.path.join(os.environ["SystemRoot"], "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe")
     with open(os.path.join(HERE, "launcher.cs"), encoding="utf-8") as f:
         code = f.read().replace("APP_NAME", appinfo.NAME)
+    extra = []
+    if archive:
+        with open(archive, "rb") as f:
+            code = code.replace("BUILD_ID", f"{appinfo.VERSION} {hashlib.sha256(f.read()).hexdigest()}")
+        extra = [f"/resource:{archive},app.zip"]
     about = (f'using System.Reflection;\n[assembly: AssemblyTitle("{appinfo.NAME}")]\n'
              f'[assembly: AssemblyProduct("{appinfo.NAME}")]\n[assembly: AssemblyVersion("{appinfo.VERSION}.0")]\n')
     with tempfile.TemporaryDirectory() as temp:
@@ -56,7 +62,8 @@ def build_launcher(target):
             with open(files[-1], "w", encoding="utf-8-sig") as f:
                 f.write(text)
         subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
-                        "/reference:System.Windows.Forms.dll", f"/win32icon:{os.path.join(HERE, 'icon.ico')}",
+                        "/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll",
+                        "/reference:System.IO.Compression.dll", *extra, f"/win32icon:{os.path.join(HERE, 'icon.ico')}",
                         f"/out:{target}", *files], check=True)
 
 
@@ -92,13 +99,15 @@ def main():
     for name, data in saved.items():
         with open(os.path.join(OUT, "app", name), "wb") as f:
             f.write(data)
-    with open(archive, "rb") as f:
-        digest = hashlib.sha256(f.read()).hexdigest()
-    with open(archive + ".sha256", "w", encoding="ascii", newline="\n") as f:
-        f.write(f"{digest}  {os.path.basename(archive)}\n")
-    print(f"App:    {os.path.join(OUT, appinfo.NAME + '.exe')}")
-    print(f"Zip:    {archive} ({os.path.getsize(archive) / 1e6:.1f} MB)")
-    print(f"SHA256: {digest}")
+    single = os.path.join(DIST, f"{appinfo.NAME.replace(' ', '-')}-{appinfo.VERSION}.exe")
+    build_launcher(single, archive)
+    print(f"Folder: {OUT}")
+    for path in (archive, single):
+        with open(path, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        with open(path + ".sha256", "w", encoding="ascii", newline="\n") as f:
+            f.write(f"{digest}  {os.path.basename(path)}\n")
+        print(f"{path} ({os.path.getsize(path) / 1e6:.1f} MB)\n  SHA256 {digest}")
 
 
 if __name__ == "__main__":

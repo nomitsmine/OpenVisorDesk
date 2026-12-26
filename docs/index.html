@@ -2,71 +2,355 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenVisorDesk: virtual monitors that stay put</title>
-<meta name="description" content="Free, open source virtual monitors with head tracking for the original XREAL Air on Windows.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenVisorDesk: virtual monitors for XREAL Air on Windows</title>
+<meta name="description" content="Free, open source Windows app that puts up to six virtual monitors around you in XREAL Air glasses and holds them still when you turn your head.">
+<meta name="theme-color" content="#dde5ef">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OpenVisorDesk">
+<meta property="og:description" content="Up to six virtual monitors around you in XREAL Air glasses. They stay still when you turn your head.">
+<meta property="og:image" content="https://raw.githubusercontent.com/nomitsmine/OpenVisorDesk/main/docs/hero.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <style>
-:root { color-scheme: dark; --back:#12151f; --card:#1b2030; --line:#323b54; --text:#eef1f8; --soft:#a9b3ca; --blue:#4c8dff; }
+:root {
+  color-scheme: light;
+  --wall: #dde5ef; --desk: #c3cede; --paper: #f5f7fb; --ink: #141a2e; --soft: #465069;
+  --line: #c4cddc; --blue: #2456d6; --navy: #161e36; --mint: #7ae2cf;
+  --side: clamp(20px, 5vw, 96px);
+  --gap: clamp(72px, 9vw, 136px);
+}
 * { box-sizing: border-box; }
-body { margin:0; background:var(--back); color:var(--text); font:17px/1.6 "Segoe UI",system-ui,sans-serif; }
-main, footer { max-width:960px; margin:auto; padding:0 24px; }
-header { padding:72px 0 40px; }
-header img { width:72px; display:block; }
-h1 { font-size:clamp(2.2rem,6vw,3.6rem); line-height:1.1; margin:20px 0 12px; max-width:14em; }
-h2 { font-size:1.5rem; margin:56px 0 12px; }
-p { max-width:62ch; }
-.soft, footer { color:var(--soft); }
-a { color:#8db6ff; }
-.button { display:inline-block; margin:12px 12px 0 0; padding:12px 22px; border-radius:8px; border:1px solid var(--line); color:var(--text); text-decoration:none; font-weight:600; }
-.button.main { background:#2f6fe0; border-color:#2f6fe0; }
-.button:hover { border-color:var(--blue); }
-a:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
-.shot { width:100%; height:auto; border:1px solid var(--line); border-radius:12px; }
-ol, ul { padding-left:1.3em; } li { margin:6px 0; }
-footer { margin-top:64px; padding-top:20px; padding-bottom:48px; font-size:.9rem; border-top:1px solid var(--line); }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-weight: 650; letter-spacing: -.02em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 4.5vw, 5rem); line-height: 1.04; letter-spacing: -.035em; }
+h1 span { display: block; }
+h2 { font-size: clamp(1.85rem, 3.4vw, 3rem); line-height: 1.1; }
+h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.01em; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--blue); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+section, .top, footer { padding-inline: var(--side); }
+section { padding-block: var(--gap); }
+kbd { font-family: inherit; font-size: .85em; font-weight: 600; line-height: 1; display: inline-block; padding: .25em .45em; color: var(--ink); border: 1px solid var(--line);
+  border-bottom-width: 2px; border-radius: 5px; background: #fff; white-space: nowrap; }
+
+/* Top bar and opening */
+.room { background: var(--wall); }
+.top { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); padding-block: 14px; }
+.top a { color: var(--ink); text-decoration: none; padding-block: 10px; font-weight: 550; }
+.top a:hover { text-decoration: underline; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-weight: 650 !important; font-size: 1.125rem; }
+.brand img { width: 32px; height: 32px; }
+.open { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px clamp(32px, 6vw, 112px);
+  align-items: end; padding: clamp(24px, 4.5vh, 64px) var(--side) clamp(20px, 3vh, 36px); }
+.open p { font-size: clamp(1.0625rem, 1.35vw, 1.3rem); color: var(--soft); max-width: 40em; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 24px;
+  border-radius: 10px; border: 1.5px solid var(--ink); color: var(--ink); font-weight: 600; text-decoration: none; }
+.button:hover { background: rgba(20, 26, 46, .07); }
+.button.main { background: var(--ink); color: #fff; }
+.button.main:hover { background: #2a3454; }
+
+/* The room: outlines are always there, solid screens show only inside the view */
+.stage { position: relative; height: clamp(230px, 50vh, 620px); overflow: hidden; cursor: crosshair;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  background: linear-gradient(var(--wall) 0 84%, var(--desk) 84%); }
+.stage:focus-visible { outline-offset: -5px; }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.scene { position: absolute; left: 50%; top: 47%; width: 0; height: 0; perspective: 1500px; }
+.rig { position: absolute; transform-style: preserve-3d; }
+.panel { position: absolute; overflow: hidden; }
+.panel svg { position: absolute; top: 0; height: 100%; display: block; }
+.solid { background: rgba(255, 255, 255, .2); }
+.solid .panel { background: var(--navy); }
+.ghost .panel { background: rgba(255, 255, 255, .34); box-shadow: inset 0 0 0 1.5px rgba(20, 26, 46, .26); }
+.ghost .slice { background: #e8edf5; box-shadow: inset 0 1.5px rgba(20, 26, 46, .26), inset 0 -1.5px rgba(20, 26, 46, .26); }
+.view { position: absolute; left: 0; top: 0; border: 3px solid var(--ink); border-radius: 18px; pointer-events: none;
+  box-shadow: 0 14px 40px rgba(20, 26, 46, .22); }
+.controls { background: var(--desk); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px 32px; padding: 0 var(--side) 26px; }
+.controls p { font-size: 1rem; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.pick button { font-family: inherit; font-size: 1rem; font-weight: 600; line-height: 1.2; min-height: 46px; padding: 8px 18px; border-radius: 10px; border: 1.5px solid transparent;
+  background: rgba(255, 255, 255, .5); color: var(--ink); cursor: pointer; }
+.pick button:hover { background: #fff; }
+.pick button[aria-pressed="true"] { background: #fff; border-color: var(--ink); }
+
+/* What it does */
+.does { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px clamp(32px, 6vw, 112px); }
+.does > div:first-child p { margin-top: 18px; color: var(--soft); max-width: 34em; }
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 34px clamp(28px, 4vw, 64px); }
+.points p { margin-top: 6px; color: var(--soft); }
+
+/* The app */
+.app { background: var(--navy); color: #eef2fb; }
+.app .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 18px clamp(32px, 6vw, 112px); align-items: end; }
+.app p, .app figcaption { color: #b9c4dc; }
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); margin-top: clamp(32px, 4vw, 60px); }
+.shots figure { margin: 0; }
+.shots img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .16); }
+.shots figcaption { margin-top: 14px; }
+.shots strong { color: #fff; font-weight: 650; }
+
+/* Get started and what works */
+.start { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px clamp(40px, 7vw, 128px); }
+.steps { list-style: none; counter-reset: step; margin: 32px 0 0; padding: 0; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); padding: 20px 0; border-top: 1px solid var(--line); }
+.steps li::before { content: counter(step); font-weight: 650; font-size: 1.25rem; line-height: 1.3; color: var(--blue); }
+.steps p { color: var(--soft); margin-top: 4px; }
+.start .button { margin-top: 12px; }
+.works { margin: 32px 0 0; }
+.works div { display: flex; justify-content: space-between; gap: 4px 24px; padding: 13px 0; border-top: 1px solid var(--line); }
+.works dt { font-weight: 600; }
+.works dd { margin: 0; color: var(--soft); text-align: right; }
+.start aside > p { margin-top: 22px; color: var(--soft); }
+.note { background: #fff; border-radius: 12px; padding: 22px 24px; margin-top: 28px; }
+.note p { margin-top: 6px; color: var(--soft); }
+
+.help { background: var(--mint); }
+.help .inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 22px clamp(32px, 6vw, 112px); align-items: end; }
+footer { background: var(--mint); padding-bottom: 36px; }
+footer div { border-top: 1px solid rgba(20, 26, 46, .3); padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; font-size: .95rem; }
+footer p { max-width: 62em; }
+footer a { color: var(--ink); display: inline-block; padding-block: 6px; margin-block: -6px; }
+
+@media (max-width: 860px) {
+  .open, .does, .app .intro, .start, .help .inner { grid-template-columns: minmax(0, 1fr); }
+  .stage { height: clamp(220px, 58vw, 460px); }
+  /* Swipe through the pictures instead of shrinking them */
+  .shots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(82%, 380px); overflow-x: auto;
+    scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--side)); padding-inline: var(--side);
+    scroll-padding-inline: var(--side); padding-bottom: 10px; }
+  .shots figure { scroll-snap-align: start; }
+}
+@media (max-width: 560px) {
+  .top { padding-block: 8px; }
+  .brand { font-size: 1.0625rem; gap: 8px; }
+  .top .wide { display: none; }
+  .open { padding-top: 20px; }
+  .buttons .button { flex: 1 1 100%; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .pick button { padding-inline: 8px; }
+}
+@media (max-width: 350px) { .brand img { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<main>
-<header>
-  <img src="icon.png" alt="">
-  <h1>Virtual monitors that stay put when you turn your head</h1>
-  <p class="soft">OpenVisorDesk gives the original XREAL Air several screens at once on Windows. It is free and open source.</p>
-  <a class="button main" href="https://github.com/nomitsmine/OpenVisorDesk/releases/latest">Download for Windows</a>
-  <a class="button" href="https://github.com/nomitsmine/OpenVisorDesk">View the source</a>
+<header class="room">
+  <nav class="top" aria-label="Main">
+    <a class="brand" href="#top" id="top"><img src="icon.png" alt="" width="32" height="32">OpenVisorDesk</a>
+    <a class="wide" href="#start">Get started</a>
+    <a href="https://github.com/nomitsmine/OpenVisorDesk/blob/main/docs/GUIDE.md">Guide</a>
+    <a href="https://github.com/nomitsmine/OpenVisorDesk">GitHub</a>
+  </nav>
+  <div class="open">
+    <h1><span>Turn your head.</span> <span>Your screens stay put.</span></h1>
+    <div>
+      <p>OpenVisorDesk places up to six virtual monitors around you in XREAL Air glasses and holds them still as you look around. It's a free, open source app for Windows.</p>
+      <div class="buttons">
+        <a class="button main" href="https://github.com/nomitsmine/OpenVisorDesk/releases">Download for Windows</a>
+        <a class="button" href="#start">See what you need</a>
+      </div>
+    </div>
+  </div>
+  <div class="stage" id="stage" tabindex="0" role="group"
+       aria-label="Demonstration. Virtual screens hang still in a room while a frame, the view through the glasses, moves over them. Use the arrow keys to move the view.">
+    <noscript><img src="hero.png" alt="Three virtual screens in a room, one of them inside the view of the glasses" style="width:100%;height:100%;object-fit:cover"></noscript>
+    <div class="layer ghost"><div class="scene"><div class="rig"></div></div></div>
+    <div class="layer solid"><div class="scene"><div class="rig"></div></div></div>
+    <div class="view" hidden></div>
+  </div>
+  <div class="controls">
+    <p id="hint">Move your pointer. The frame is your view through the glasses.</p>
+    <div class="pick" role="group" aria-label="Screen setup">
+      <button type="button" data-setup="work" aria-pressed="true">Three screens</button>
+      <button type="button" data-setup="movie" aria-pressed="false">One big screen</button>
+      <button type="button" data-setup="ultra" aria-pressed="false">Curved ultrawide</button>
+      <button type="button" data-setup="sides" aria-pressed="false">Portrait sides</button>
+    </div>
+  </div>
 </header>
-<img class="shot" src="screenshot.png" alt="The control window, with a ready check, a start button, and settings for screens and view">
 
-<h2>What it does</h2>
-<ul>
-  <li>Adds up to six real Windows monitors, so any program works on them.</li>
-  <li>Reads head movement straight from the glasses. No phone needed.</li>
-  <li>Mixes landscape, portrait and curved ultrawide screens.</li>
-  <li>Enlarges the screen you look at, if you want it to.</li>
-  <li>Saves setups, and moves windows between screens with a shortcut.</li>
-  <li>Puts your normal screen layout back when it stops.</li>
-  <li>Has no accounts, analytics or network code.</li>
-</ul>
+<main>
+<section class="does">
+  <div>
+    <h2>Real monitors, as far as Windows can tell</h2>
+    <p>Drag windows onto them, snap, go full screen. Your programs need no special support. The one common exception is protected video, such as Netflix, which may show as black.</p>
+  </div>
+  <div class="points">
+    <div><h3>Arrange them your way</h3><p>Use one to six screens, in rows, each with its own size. Mix landscape, portrait and ultrawide, flat or curved.</p></div>
+    <div><h3>Look at a screen to enlarge it</h3><p>Sit back to see everything, and let the screen you're facing grow until its text is easy to read.</p></div>
+    <div><h3>Move windows by keyboard</h3><p><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>2</kbd> sends the window you're using to screen 2, and the mouse goes with it. You can change the keys.</p></div>
+    <div><h3>Recenter in one press</h3><p><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Home</kbd> brings the screens to where you're looking. Slow sideways drift is corrected as you work.</p></div>
+    <div><h3>Plug in and go</h3><p>If you like, it waits beside the clock, starts when you connect the glasses and stops when you unplug them.</p></div>
+    <div><h3>Nothing leaves your PC</h3><p>There are no accounts, analytics or network code. When it stops, it puts your normal screen layout back.</p></div>
+  </div>
+</section>
 
-<h2>Get started</h2>
-<ol>
-  <li>Install the free <a href="https://github.com/nomi-san/parsec-vdd/releases">Parsec Virtual Display Driver</a> 0.45.</li>
-  <li>Download the zip and extract the whole folder.</li>
-  <li>Plug in the glasses, press Windows+P and choose Extend.</li>
-  <li>Open OpenVisorDesk and press Start.</li>
-</ol>
-<p>The <a href="https://github.com/nomitsmine/OpenVisorDesk/blob/main/docs/GUIDE.md">user guide</a> covers shortcuts, settings and problems.</p>
+<section class="app">
+  <div class="intro">
+    <h2>One small window sets it all up</h2>
+    <p>Save an arrangement for work and another for movies, then switch between them from a list, even while it's running.</p>
+  </div>
+  <div class="shots" tabindex="0" role="group" aria-label="Pictures of the app">
+    <figure><img src="app-screens.png" width="606" height="738" loading="lazy" alt="The Screens tab, with a drawing of a landscape screen between two portrait ones"><figcaption><strong>Screens.</strong> Click any screen in the drawing to change its size.</figcaption></figure>
+    <figure><img src="app-view.png" width="606" height="738" loading="lazy" alt="The View tab, with sliders for distance, zoom, curve, gap and motion prediction"><figcaption><strong>View.</strong> Adjust distance, zoom and curve while you're wearing the glasses.</figcaption></figure>
+    <figure><img src="app-shortcuts.png" width="606" height="738" loading="lazy" alt="The Shortcuts tab, listing each action beside its keys"><figcaption><strong>Shortcuts.</strong> Click one, then press the keys you'd rather use.</figcaption></figure>
+  </div>
+</section>
 
-<h2>Good to know</h2>
-<p>It has been tested on the original XREAL Air with one Windows 11 laptop. Newer glasses are not supported yet. It follows head rotation, not leaning. The download is not code-signed, so Windows may warn about it, and Smart App Control blocks it; the source version is the alternative.</p>
+<section class="start" id="start">
+  <div>
+    <h2>Get started</h2>
+    <ol class="steps">
+      <li><div><h3>Install the display driver</h3><p>Get version 0.45 of the free <a href="https://github.com/nomi-san/parsec-vdd/releases">Parsec Virtual Display Driver</a>. It's what lets Windows add screens that aren't physically there.</p></div></li>
+      <li><div><h3>Download OpenVisorDesk</h3><p>Get the .exe from <a href="https://github.com/nomitsmine/OpenVisorDesk/releases">GitHub</a> and open it. If you'd rather keep everything in one folder, take the zip instead.</p></div></li>
+      <li><div><h3>Connect the glasses</h3><p>Use a USB-C port that can output video. Press <kbd>Windows</kbd> <kbd>P</kbd> and choose Extend.</p></div></li>
+      <li><div><h3>Press Start</h3><p>Look straight ahead and press Start. No glasses yet? Choose "Try it without glasses".</p></div></li>
+    </ol>
+    <a class="button" href="https://github.com/nomitsmine/OpenVisorDesk/blob/main/docs/GUIDE.md">Read the full guide</a>
+  </div>
+  <aside>
+    <h2>What works today</h2>
+    <dl class="works">
+      <div><dt>XREAL Air, Nreal Air</dt><dd>Works</dd></div>
+      <div><dt>XREAL Air 2, Air 2 Pro</dt><dd>Recognized, untested</dd></div>
+      <div><dt>Other glasses</dt><dd>Not yet</dd></div>
+      <div><dt>Windows 11</dt><dd>Works</dd></div>
+      <div><dt>Windows 10</dt><dd>Untested</dd></div>
+    </dl>
+    <p>This is a young project, tested so far with one pair of glasses on one laptop. It follows your head as it turns, but not when you lean.</p>
+    <div class="note"><h3>Windows may warn you</h3><p>The app isn't code-signed yet, so Windows may show a warning, and Smart App Control may block it. You don't need to turn that off: <a href="https://github.com/nomitsmine/OpenVisorDesk#run-from-source">run it from source</a> instead.</p></div>
+  </aside>
+</section>
 
-<!-- DONATIONS: remove this line and the closing one below, and put in your link.
-<h2>Support the project</h2>
-<p>Every feature is free. If it helps you, you can say thanks with a donation.</p>
-<a class="button" href="https://example.com/donate">Donate</a>
-END DONATIONS -->
+<section class="help">
+  <div class="inner">
+    <h2>Have different glasses? Help add them.</h2>
+    <div>
+      <p>If you own an Air 2 or Air 2 Pro, tell us whether it works. Bug reports and code are welcome too.</p>
+      <div class="buttons"><a class="button main" href="https://github.com/nomitsmine/OpenVisorDesk/issues">Report how it went</a></div>
+    </div>
+  </div>
+  <!-- DONATIONS: remove this line and the closing one below, and put in your link.
+  <p style="margin-top:32px">Every feature is free. If it helps you, you can say thanks with <a href="https://example.com/donate">a donation</a>.</p>
+  END DONATIONS -->
+</section>
 </main>
-<footer>Unofficial project, not made by, approved by or connected with XREAL or Parsec. Their names are trademarks of their owners. MIT licence.</footer>
+
+<footer><div>
+  <p>An unofficial project, not made by, approved by or connected with XREAL or Parsec. Their names are trademarks of their owners.</p>
+  <p><a href="https://github.com/nomitsmine/OpenVisorDesk/blob/main/LICENSE">MIT License</a></p>
+</div></footer>
+
+<script>
+(() => {
+  // Sizes are in units where a 1920 x 1080 screen is 320 x 180.
+  const box = (x, y, w, h, fill, r = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+  const lines = (x, y, widths, fill, step = 9, h = 3.5) => widths.map((w, i) => w ? box(x, y + i * step, w, h, fill, 1.7) : "").join("");
+  const desk = (w, h, inside) => box(0, 0, w, h, "#2f62d8", 0) + `<path d="M0 ${h} Q${w * .3} ${h * .35} ${w * .62} ${h * .62} T${w} ${h * .3} V${h}Z" fill="#2450b8"/>`
+    + inside + box(0, h - 10, w, 10, "#e9eef7", 0) + [0, 1, 2, 3].map(i => box(w / 2 - 17 + i * 9, h - 7.5, 5, 5, ["#2f62d8", "#7ae2cf", "#141a2e", "#f2a65a"][i], 1)).join("");
+  const code = (x, y, w, h) => box(x, y, w, h, "#141a2e", 4) + box(x, y, w * .2, h, "#1f2742", 4) + lines(x + 7, y + 12, [w * .11, w * .13, w * .09, w * .12, w * .1], "#56628a", 10)
+    + lines(x + w * .25, y + 12, [w * .3, w * .46, w * .38, 0, w * .52, w * .28, w * .44, w * .2, 0, w * .35, w * .48].slice(0, Math.floor((h - 14) / 10)), "#7ae2cf", 10)
+    + lines(x + w * .58, y + 12, [w * .22, 0, 0, 0, 0, w * .16, 0, w * .26].slice(0, Math.floor((h - 14) / 10)), "#8fb0ff", 10);
+  const page = (x, y, w, h) => box(x, y, w, h, "#fff", 4) + box(x + 12, y + 13, w * .55, 7, "#141a2e")
+    + lines(x + 12, y + 30, Array.from({ length: Math.max(0, Math.floor((h - 36) / 9)) }, (_, i) => i % 6 == 5 ? 0 : (w - 24) * [.96, 1, .92, .98, .6][i % 6]), "#aab4c8");
+  const chart = (x, y, w, h) => box(x, y, w, h, "#fff", 4) + box(x + 10, y + 11, w * .35, 6, "#141a2e")
+    + [.4, .62, .5, .8, .7, .95].map((v, i) => box(x + 12 + i * (w - 20) / 6, y + h - 10 - v * (h - 40), (w - 20) / 6 - 5, v * (h - 40), i == 5 ? "#2f62d8" : "#b7c9f2", 1.5)).join("");
+  const chat = (x, y, w, h) => box(x, y, w, h, "#f0f4fb", 4) + Array.from({ length: Math.floor((h - 14) / 24) }, (_, i) => {
+    const mine = i % 3 == 1, long = w * [.62, .5, .7][i % 3]; return box(mine ? x + w - long - 8 : x + 8, y + 10 + i * 24, long, 17, mine ? "#2f62d8" : "#fff", 7); }).join("");
+  const film = (w, h) => box(0, 0, w, h, "#f2a65a", 0) + `<circle cx="${w * .66}" cy="${h * .5}" r="${h * .17}" fill="#ffe3b8"/>
+    <path d="M0 ${h * .62} L${w * .18} ${h * .38} L${w * .34} ${h * .6} L${w * .5} ${h * .46} L${w * .74} ${h * .68} L${w} ${h * .48} V${h}H0Z" fill="#a8506a"/>
+    <path d="M0 ${h * .8} Q${w * .25} ${h * .6} ${w * .52} ${h * .77} T${w} ${h * .7} V${h}H0Z" fill="#3b2750"/>` + box(w * .06, h * .92, w * .88, 2.5, "#ffffff66") + box(w * .06, h * .92, w * .34, 2.5, "#fff");
+
+  const flat = (w, h, art) => ({ w, h, art });
+  const setups = {
+    work: { distance: 1, screens: [flat(320, 180, desk(320, 180, code(12, 10, 296, 150))), flat(320, 180, desk(320, 180, page(14, 10, 178, 150) + chat(202, 10, 104, 150))), flat(320, 180, desk(320, 180, chart(14, 10, 172, 150) + page(196, 10, 110, 150)))] },
+    movie: { distance: 1, screens: [flat(320, 180, film(320, 180))] },
+    ultra: { distance: 1.5, curve: 1, screens: [flat(640, 180, desk(640, 180, code(14, 10, 220, 150) + page(246, 10, 180, 150) + chart(438, 10, 188, 150)))] },
+    sides: { distance: 1.8, screens: [flat(180, 320, desk(180, 320, chat(10, 10, 160, 290))), flat(320, 180, desk(320, 180, code(12, 10, 296, 150))), flat(180, 320, desk(180, 320, page(10, 10, 160, 290)))] },
+  };
+
+  const stage = document.getElementById("stage"), view = stage.querySelector(".view"), solid = stage.querySelector(".solid");
+  const rigs = [...stage.querySelectorAll(".rig")], scenes = [...stage.querySelectorAll(".scene")];
+  const buttons = [...document.querySelectorAll("[data-setup]")];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let setup, scale = 1, size = [0, 0], reach = [0, 0], at = [0, 0], goal = [0, 0], touched = false, seen = true, frame = 0, began = 0, last = 0;
+
+  function show(name) {
+    setup = setups[name];
+    const gap = 14, radius = setup.curve ? 560 : 950;
+    const total = setup.screens.reduce((sum, s) => sum + s.w, 0) + gap * (setup.screens.length - 1);
+    let parts = "", from = -total / 2;
+    for (const s of setup.screens) {
+      const n = setup.curve ? 20 : 1, w = s.w / n;
+      for (let i = 0; i < n; i++) {
+        const angle = (from + (i + .5) * w) / radius;
+        parts += `<div class="panel${n > 1 ? " slice" : ""}" style="width:${w + (n > 1 ? .6 : 0)}px;height:${s.h}px;left:${-w / 2}px;top:${-s.h / 2}px;${n > 1 ? "" : "border-radius:6px;"}`
+          + `transform:translate3d(${radius * Math.sin(angle)}px,0,${radius * (1 - Math.cos(angle))}px) rotateY(${-angle}rad)">`
+          + `<svg viewBox="0 0 ${s.w} ${s.h}" style="left:${-i * w}px;width:${s.w}px" aria-hidden="true">${s.art}</svg></div>`;
+      }
+      from += s.w + gap;
+    }
+    rigs[1].innerHTML = parts;
+    rigs[0].innerHTML = parts.replace(/<svg.*?<\/svg>/gs, "");
+    setup.total = total;
+    setup.high = Math.max(...setup.screens.map(s => s.h));
+    buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.setup === name));
+    fit();
+  }
+
+  function fit() {
+    const W = stage.clientWidth, H = stage.clientHeight, tall = 180 * setup.distance;     // the view, as in the app
+    scale = Math.min(W * .9 / (setup.total * 1.04), H * .84 / Math.max(setup.high * 1.04, tall));
+    scenes.forEach(s => s.style.transform = `scale(${scale})`);
+    size = [tall * 16 / 9 * scale * 1.03, tall * scale * 1.05];
+    reach = [Math.max(W * .06, (setup.total * scale - size[0]) / 2 + W * .02), H * .09];
+    view.style.width = size[0] + "px"; view.style.height = size[1] + "px"; view.hidden = false;
+    wake();
+  }
+
+  function draw(now) {
+    frame = 0;
+    if (!touched && !calm.matches) {        // look around slowly until the visitor takes over
+      began ||= now;
+      goal = [Math.sin((now - began) / 2600) * .92, Math.sin((now - began) / 1900) * .25];
+    }
+    const ease = calm.matches ? 1 : 1 - Math.exp(-Math.min(now - last, 100) / 130);
+    last = now;
+    at = at.map((v, i) => v + (goal[i] - v) * ease);
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const x = W / 2 + at[0] * reach[0] - size[0] / 2, y = H * .47 + at[1] * reach[1] - size[1] / 2;
+    view.style.transform = `translate(${x}px,${y}px)`;
+    solid.style.clipPath = `inset(${y}px ${W - x - size[0]}px ${H - y - size[1]}px ${x}px round 18px)`;
+    if ((seen && !touched && !calm.matches) || (touched && Math.hypot(goal[0] - at[0], goal[1] - at[1]) > .001)) wake();
+  }
+  function wake() { frame ||= requestAnimationFrame(draw); }
+  function look(x, y) { touched = true; goal = [x, y].map(v => Math.max(-1, Math.min(1, v))); wake(); }
+
+  function follow(event) {
+    const r = stage.getBoundingClientRect();
+    look((event.clientX - r.left - r.width / 2) / reach[0], (event.clientY - r.top - r.height * .47) / reach[1]);
+  }
+  stage.addEventListener("pointermove", follow);
+  stage.addEventListener("pointerdown", follow);
+  stage.addEventListener("keydown", event => {
+    const step = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.4], ArrowDown: [0, .4] }[event.key];
+    if (step) { event.preventDefault(); look(goal[0] + step[0], goal[1] + step[1]); }
+  });
+  buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.setup)));
+  new ResizeObserver(fit).observe(stage);
+  new IntersectionObserver(all => { seen = all[all.length - 1].isIntersecting; if (seen) wake(); }).observe(stage);
+  if (matchMedia("(pointer: coarse)").matches)
+    document.getElementById("hint").textContent = "Drag sideways to look around. The frame is your view through the glasses.";
+  const asked = new URLSearchParams(location.search).get("setup");
+  show(setups[asked] ? asked : innerWidth < 700 ? "sides" : "work");       // three in a row are tiny on a phone
+})();
+</script>
 </body>
 </html>
