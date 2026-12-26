@@ -1,0 +1,27 @@
+# Push a tag such as v1.0.0 to build the zip and make a draft release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the links and version
+        shell: bash
+        run: |
+          if grep -rn "OWNER/REPO" README.md docs; then echo "Replace OWNER/REPO first"; exit 1; fi
+          test "v$(python -c 'import appinfo; print(appinfo.VERSION)')" = "$GITHUB_REF_NAME"
+      - run: python test_openvisordesk.py
+      - run: python build.py
+      - name: Make a draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --draft --generate-notes

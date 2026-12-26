@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenVisorDesk: virtual monitors that stay put</title>
+<meta name="description" content="Free, open source virtual monitors with head tracking for the original XREAL Air on Windows.">
+<link rel="icon" href="icon.png">
+<style>
+:root { color-scheme: dark; --back:#12151f; --card:#1b2030; --line:#323b54; --text:#eef1f8; --soft:#a9b3ca; --blue:#4c8dff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--back); color:var(--text); font:17px/1.6 "Segoe UI",system-ui,sans-serif; }
+main, footer { max-width:960px; margin:auto; padding:0 24px; }
+header { padding:72px 0 40px; }
+header img { width:72px; display:block; }
+h1 { font-size:clamp(2.2rem,6vw,3.6rem); line-height:1.1; margin:20px 0 12px; max-width:14em; }
+h2 { font-size:1.5rem; margin:56px 0 12px; }
+p { max-width:62ch; }
+.soft, footer { color:var(--soft); }
+a { color:#8db6ff; }
+.button { display:inline-block; margin:12px 12px 0 0; padding:12px 22px; border-radius:8px; border:1px solid var(--line); color:var(--text); text-decoration:none; font-weight:600; }
+.button.main { background:#2f6fe0; border-color:#2f6fe0; }
+.button:hover { border-color:var(--blue); }
+a:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+.shot { width:100%; height:auto; border:1px solid var(--line); border-radius:12px; }
+ol, ul { padding-left:1.3em; } li { margin:6px 0; }
+footer { margin-top:64px; padding-top:20px; padding-bottom:48px; font-size:.9rem; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="icon.png" alt="">
+  <h1>Virtual monitors that stay put when you turn your head</h1>
+  <p class="soft">OpenVisorDesk gives the original XREAL Air several screens at once on Windows. It is free and open source.</p>
+  <a class="button main" href="https://github.com/nomitsmine/OpenVisorDesk/releases/latest">Download for Windows</a>
+  <a class="button" href="https://github.com/nomitsmine/OpenVisorDesk">View the source</a>
+</header>
+<img class="shot" src="screenshot.png" alt="The control window, with a ready check, a start button, and settings for screens and view">
+
+<h2>What it does</h2>
+<ul>
+  <li>Adds up to six real Windows monitors, so any program works on them.</li>
+  <li>Reads head movement straight from the glasses. No phone needed.</li>
+  <li>Mixes landscape, portrait and curved ultrawide screens.</li>
+  <li>Enlarges the screen you look at, if you want it to.</li>
+  <li>Saves setups, and moves windows between screens with a shortcut.</li>
+  <li>Puts your normal screen layout back when it stops.</li>
+  <li>Has no accounts, analytics or network code.</li>
+</ul>
+
+<h2>Get started</h2>
+<ol>
+  <li>Install the free <a href="https://github.com/nomi-san/parsec-vdd/releases">Parsec Virtual Display Driver</a> 0.45.</li>
+  <li>Download the zip and extract the whole folder.</li>
+  <li>Plug in the glasses, press Windows+P and choose Extend.</li>
+  <li>Open OpenVisorDesk and press Start.</li>
+</ol>
+<p>The <a href="https://github.com/nomitsmine/OpenVisorDesk/blob/main/docs/GUIDE.md">user guide</a> covers shortcuts, settings and problems.</p>
+
+<h2>Good to know</h2>
+<p>It has been tested on the original XREAL Air with one Windows 11 laptop. Newer glasses are not supported yet. It follows head rotation, not leaning. The download is not code-signed, so Windows may warn about it, and Smart App Control blocks it; the source version is the alternative.</p>
+
+<!-- DONATIONS: remove this line and the closing one below, and put in your link.
+<h2>Support the project</h2>
+<p>Every feature is free. If it helps you, you can say thanks with a donation.</p>
+<a class="button" href="https://example.com/donate">Donate</a>
+END DONATIONS -->
+</main>
+<footer>Unofficial project, not made by, approved by or connected with XREAL or Parsec. Their names are trademarks of their owners. MIT licence.</footer>
+</body>
+</html>

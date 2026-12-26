@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+dist/
+config.json
+setups.json
+*.json.new
+*.lnk
+PUBLISHING.md
